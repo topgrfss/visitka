@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+#
+# Деплой сайт-визитки на lockins.online
+# Сервер: root@168.113.171.134 (как у lockins.ru)
+# Каталог на сервере: /var/www/visitka/frontend/dist
+#
+# Использование: ./deploy
+#
+set -euo pipefail
+
+SERVER="root@168.113.171.134"
+REMOTE_DIR="/var/www/visitka/frontend/dist"
+REMOTE_NEW="${REMOTE_DIR}.new"
+REMOTE_OLD="${REMOTE_DIR}.old"
+URL="https://lockins.online"
+ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+echo "==> [1/4] Линт и типы..."
+cd "$ROOT_DIR"
+npm run lint
+npx tsc --noEmit
+
+echo "==> [2/4] Сборка production (dist/)..."
+npm run build
+
+echo "==> [3/4] Выгрузка на сервер (атомарная замена)..."
+ssh "$SERVER" "mkdir -p '$REMOTE_NEW'"
+scp -r "$ROOT_DIR/dist/"* "$SERVER:$REMOTE_NEW/"
+ssh "$SERVER" "rm -rf '$REMOTE_OLD'; [ -d '$REMOTE_DIR' ] && mv '$REMOTE_DIR' '$REMOTE_OLD' || true; mv '$REMOTE_NEW' '$REMOTE_DIR'; rm -rf '$REMOTE_OLD'"
+
+echo "==> [4/4] Проверка доступности (до 3 попыток)..."
+CODE="000"
+for _ in 1 2 3; do
+  CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$URL/" || true)"
+  CODE="${CODE:-000}"
+  [ "$CODE" = "200" ] && break
+  sleep 2
+done
+if [ "$CODE" = "200" ]; then
+  echo "✓ Готово: $URL (HTTP $CODE)"
+else
+  echo "✗ Сайт ответил HTTP $CODE вместо 200 — проверь nginx на сервере:"
+  echo "  ssh $SERVER 'nginx -t && systemctl status nginx'"
+  exit 1
+fi
