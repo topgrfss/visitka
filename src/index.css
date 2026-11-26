@@ -1104,3 +1104,28 @@ a,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* === КОСМОС: лёгкий CSS-слой + заглушка загрузки === */
+
+/* Звёзды видны даже без WebGL и на телефоне — WebGL-частицы добавляются поверх. */
+.services-section::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='240'%20height='240'%3E%3Ccircle%20cx='18'%20cy='26'%20r='1'%20fill='%23ffffff'%20opacity='.6'/%3E%3Ccircle%20cx='120'%20cy='48'%20r='1.2'%20fill='%23c8ee57'%20opacity='.45'/%3E%3Ccircle%20cx='196'%20cy='92'%20r='.9'%20fill='%23ffffff'%20opacity='.5'/%3E%3Ccircle%20cx='62'%20cy='148'%20r='1.1'%20fill='%234c72ff'%20opacity='.75'/%3E%3Ccircle%20cx='156'%20cy='190'%20r='.8'%20fill='%23ffffff'%20opacity='.55'/%3E%3Ccircle%20cx='222'%20cy='212'%20r='1'%20fill='%23ffffff'%20opacity='.35'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+.route-loading {
+  display: grid;
+  min-height: 100dvh;
+  place-content: center;
+  background: #0f1116;
+  color: #c8ee57;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+}

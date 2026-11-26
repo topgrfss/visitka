@@ -19,6 +19,7 @@ const ICONS: Record<Service["icon"], LucideIcon> = {
 function ServiceCard({ service, index }: { service: Service; index: number }) {
   const Icon = ICONS[service.icon];
   const reduceMotion = useReducedMotion();
+  const external = service.href.startsWith("http");
 
   return (
     <motion.article
@@ -59,8 +60,8 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
           <a
             href={service.href}
             className="service-link"
-            target="_blank"
-            rel="noopener noreferrer"
+            target={external ? "_blank" : undefined}
+            rel={external ? "noopener noreferrer" : undefined}
           >
             {service.cta}
             <ArrowUpRight size={16} aria-hidden="true" />

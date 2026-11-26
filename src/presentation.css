@@ -1,0 +1,612 @@
+/* ===========================================
+   VIEWPORT FITTING: MANDATORY BASE STYLES
+   Адаптировано из frontend-slides/viewport-base.css:
+   правила скоупированы .presentation, чтобы не ломать главную страницу.
+   =========================================== */
+
+.presentation {
+  --title-size: clamp(1.5rem, 5vw, 4rem);
+  --h2-size: clamp(1.25rem, 3.5vw, 2.5rem);
+  --h3-size: clamp(1rem, 2.5vw, 1.75rem);
+  --body-size: clamp(0.75rem, 1.5vw, 1.125rem);
+  --small-size: clamp(0.65rem, 1vw, 0.875rem);
+  --slide-padding: clamp(1rem, 4vw, 4rem);
+  --content-gap: clamp(0.5rem, 2vw, 2rem);
+  --element-gap: clamp(0.25rem, 1vw, 1rem);
+
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: 100vw;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  isolation: isolate;
+  scrollbar-width: none;
+}
+.presentation::-webkit-scrollbar {
+  display: none;
+}
+
+.presentation .vp-slide {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.presentation .slide-content {
+  /* z-index работает на flex-элементе; без position:relative «призрачный» номер
+     остаётся привязанным к слайду и не увеличивает высоту контента. */
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-height: 100%;
+  overflow: hidden;
+  padding: var(--slide-padding);
+  padding-top: calc(var(--slide-padding) + 3.5rem);
+}
+
+.presentation .vp-card,
+.presentation .vp-step,
+.presentation .content-box {
+  max-width: min(90vw, 1000px);
+  max-height: min(80vh, 700px);
+}
+
+.presentation .vp-grid,
+.presentation .vp-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: clamp(0.5rem, 1.5vw, 1rem);
+}
+
+.presentation .feature-list,
+.presentation .bullet-list {
+  gap: clamp(0.4rem, 1vh, 1rem);
+}
+
+.presentation img,
+.presentation .image-container {
+  max-width: 100%;
+  max-height: min(50vh, 400px);
+  object-fit: contain;
+}
+
+/* === THEME === */
+
+.presentation {
+  --vp-bg: #0f1116;
+  --vp-panel: #191d26;
+  --vp-text: #f6f5f0;
+  --vp-muted: #a7afbd;
+  --vp-blue: #4c72ff;
+  --vp-lime: #c8ee57;
+  --vp-orange: #fa6845;
+  --vp-line: rgb(255 255 255 / 12%);
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-body: "Onest", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-normal: 0.6s;
+
+  color: var(--vp-text);
+  background: var(--vp-bg);
+  font-family: var(--font-body);
+}
+
+/* Звёздная пыль на каждом слайде — лёгкий CSS-слой, работает и на телефоне. */
+.presentation .vp-slide::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  opacity: 0.55;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='240'%20height='240'%3E%3Ccircle%20cx='18'%20cy='26'%20r='1'%20fill='%23ffffff'%20opacity='.65'/%3E%3Ccircle%20cx='120'%20cy='48'%20r='1.2'%20fill='%23c8ee57'%20opacity='.5'/%3E%3Ccircle%20cx='196'%20cy='92'%20r='.9'%20fill='%23ffffff'%20opacity='.55'/%3E%3Ccircle%20cx='62'%20cy='148'%20r='1.1'%20fill='%234c72ff'%20opacity='.8'/%3E%3Ccircle%20cx='156'%20cy='190'%20r='.8'%20fill='%23ffffff'%20opacity='.6'/%3E%3Ccircle%20cx='222'%20cy='212'%20r='1'%20fill='%23ffffff'%20opacity='.4'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+.presentation .vp-slide--cover {
+  background:
+    radial-gradient(ellipse at 85% 18%, rgb(76 114 255 / 22%), transparent 42rem),
+    radial-gradient(ellipse at 10% 95%, rgb(200 238 87 / 9%), transparent 32rem),
+    var(--vp-bg);
+}
+.presentation .vp-slide--grid,
+.presentation .vp-slide--steps,
+.presentation .vp-slide--gallery {
+  background: linear-gradient(160deg, #12151c, var(--vp-bg) 70%);
+}
+.presentation .vp-slide--cta {
+  background:
+    radial-gradient(ellipse at 20% 25%, rgb(76 114 255 / 40%), transparent 38rem),
+    linear-gradient(140deg, #17214a, #0d1020 65%);
+}
+
+/* === ЗАГОЛОВКИ И ТЕКСТ === */
+
+.presentation .vp-eyebrow {
+  margin: 0;
+  color: var(--vp-lime);
+  font-family: var(--font-mono);
+  font-size: var(--small-size);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.presentation .vp-eyebrow::before {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.6rem;
+  border-radius: 50%;
+  background: var(--vp-blue);
+  content: "";
+  vertical-align: middle;
+}
+
+.presentation .vp-title {
+  margin: clamp(0.6rem, 1.5vh, 1.2rem) 0 0;
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 5.4vw, 5rem);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 0.98;
+  white-space: pre-line;
+}
+.presentation .vp-title--cover {
+  font-size: clamp(2.6rem, 9vw, 8.5rem);
+  line-height: 0.84;
+  letter-spacing: -0.075em;
+}
+.presentation .vp-title--cta {
+  font-size: clamp(2.2rem, 7vw, 6.5rem);
+}
+
+.presentation .vp-lead {
+  max-width: 46rem;
+  margin: clamp(1rem, 2.5vh, 2rem) 0 0;
+  color: var(--vp-muted);
+  font-size: var(--body-size);
+  line-height: 1.6;
+}
+.presentation .vp-lead--tight {
+  margin-top: 0.6rem;
+}
+
+.presentation .vp-hint {
+  margin: clamp(1.5rem, 4vh, 3rem) 0 0;
+  color: rgb(255 255 255 / 45%);
+  font-family: var(--font-mono);
+  font-size: var(--small-size);
+  letter-spacing: 0.08em;
+}
+
+.presentation .vp-ghost-number {
+  position: absolute;
+  right: clamp(1rem, 5vw, 5rem);
+  bottom: 8%;
+  color: rgb(255 255 255 / 4%);
+  font-family: var(--font-display);
+  font-size: clamp(10rem, 34vw, 30rem);
+  font-weight: 700;
+  letter-spacing: -0.1em;
+  line-height: 0.8;
+}
+
+/* === КАРТОЧКИ И ШАГИ === */
+
+.presentation .vp-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: clamp(1rem, 2.5vh, 2rem);
+}
+.presentation .vp-card {
+  min-height: 0;
+  padding: clamp(0.7rem, 1.4vw, 1.25rem);
+  border: 1px solid var(--vp-line);
+  border-radius: clamp(0.7rem, 1.2vw, 1rem);
+  background: rgb(255 255 255 / 4%);
+}
+.presentation .vp-card-index,
+.presentation .vp-step-index {
+  color: var(--vp-blue);
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 1vw, 0.8rem);
+}
+.presentation .vp-card h3,
+.presentation .vp-step h3 {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.7vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.presentation .vp-card p,
+.presentation .vp-step p {
+  margin: 0.45rem 0 0;
+  color: var(--vp-muted);
+  font-size: clamp(0.7rem, 1.15vw, 0.95rem);
+  line-height: 1.45;
+}
+
+.presentation .vp-steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: clamp(1.2rem, 3vh, 2.5rem);
+}
+.presentation .vp-step {
+  min-height: 0;
+  padding-top: clamp(0.8rem, 1.5vw, 1.2rem);
+  border-top: 2px solid var(--vp-blue);
+}
+
+/* === ГАЛЕРЕЯ === */
+
+.presentation .vp-gallery {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: clamp(0.5rem, 1.5vw, 1.2rem);
+  height: min(58vh, 520px);
+  margin-top: clamp(1rem, 2.5vh, 2rem);
+  min-height: 0;
+}
+.presentation .vp-shot {
+  display: flex;
+  min-height: 0;
+  margin: 0;
+  flex-direction: column;
+}
+.presentation .vp-shot img {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  border: 1px solid var(--vp-line);
+  border-radius: clamp(0.5rem, 1vw, 0.9rem);
+  object-fit: cover;
+  max-height: none;
+}
+.presentation .vp-shot figcaption {
+  margin-top: 0.4rem;
+  color: var(--vp-muted);
+  font-family: var(--font-mono);
+  font-size: clamp(0.55rem, 0.9vw, 0.75rem);
+}
+.presentation .vp-shot-side {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: 1fr 1fr;
+  gap: clamp(0.5rem, 1.5vw, 1.2rem);
+}
+
+/* === CTA === */
+
+.presentation .vp-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: clamp(1.5rem, 4vh, 3rem);
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  background: var(--vp-lime);
+  color: #10130a;
+  font-weight: 700;
+  transition: transform 0.2s var(--ease-out-expo), box-shadow 0.2s var(--ease-out-expo);
+}
+.presentation .vp-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.8rem 2rem rgb(200 238 87 / 25%);
+}
+.presentation .vp-text-link {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 1.25rem;
+  border-bottom: 1px solid currentColor;
+  color: var(--vp-muted);
+  font-size: var(--small-size);
+}
+.presentation .vp-text-link:hover {
+  color: var(--vp-lime);
+}
+
+/* === НАВИГАЦИЯ === */
+
+.presentation .vp-progress {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  transform-origin: left center;
+  background: var(--vp-lime);
+  transition: transform 0.35s var(--ease-out-expo);
+}
+.presentation .vp-topbar {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: var(--slide-padding);
+  background: linear-gradient(to bottom, rgb(15 17 22 / 92%), rgb(15 17 22 / 0%));
+}
+.presentation .vp-back,
+.presentation .vp-brand,
+.presentation .vp-counter {
+  color: var(--vp-text);
+  font-family: var(--font-mono);
+  font-size: clamp(0.65rem, 1.1vw, 0.8rem);
+  letter-spacing: 0.06em;
+}
+.presentation .vp-back {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+.presentation .vp-back:hover {
+  color: var(--vp-lime);
+}
+.presentation .vp-brand span {
+  color: var(--vp-blue);
+}
+.presentation .vp-counter {
+  color: var(--vp-muted);
+}
+
+.presentation .vp-dots {
+  position: fixed;
+  z-index: 30;
+  top: 50%;
+  right: clamp(0.25rem, 1.5vw, 1.5rem);
+  display: flex;
+  transform: translateY(-50%);
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.presentation .vp-dot {
+  display: grid;
+  width: 44px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.presentation .vp-dot::before {
+  width: 8px;
+  height: 8px;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 50%;
+  content: "";
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.presentation .vp-dot.is-active::before {
+  transform: scale(1.35);
+  border-color: var(--vp-lime);
+  background: var(--vp-lime);
+}
+
+.presentation .vp-controls {
+  position: fixed;
+  z-index: 30;
+  right: clamp(1rem, 3vw, 3rem);
+  bottom: clamp(1rem, 3vh, 2rem);
+  display: flex;
+  gap: 0.5rem;
+}
+.presentation .vp-controls button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--vp-line);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 6%);
+  color: var(--vp-text);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.presentation .vp-controls button:hover:not(:disabled) {
+  border-color: var(--vp-lime);
+  background: rgb(200 238 87 / 14%);
+}
+.presentation .vp-controls button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* === ПОЯВЛЕНИЕ === */
+
+.presentation .reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity var(--duration-normal) var(--ease-out-expo),
+    transform var(--duration-normal) var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.presentation .vp-slide.is-active .reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* === FALLBACK === */
+
+.vp-missing {
+  display: grid;
+  min-height: 100dvh;
+  place-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  background: #0f1116;
+  color: #f6f5f0;
+  text-align: center;
+}
+.vp-missing a {
+  color: #c8ee57;
+  text-decoration: underline;
+}
+
+/* === BREAKPOINTS (из viewport-base.css) === */
+
+@media (max-height: 700px) {
+  .presentation {
+    --slide-padding: clamp(0.75rem, 3vw, 2rem);
+    --content-gap: clamp(0.4rem, 1.5vw, 1rem);
+    --title-size: clamp(1.25rem, 4.5vw, 2.5rem);
+    --h2-size: clamp(1rem, 3vw, 1.75rem);
+  }
+}
+@media (max-height: 600px) {
+  .presentation {
+    --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
+    --content-gap: clamp(0.3rem, 1vw, 0.75rem);
+    --title-size: clamp(1.1rem, 4vw, 2rem);
+    --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+  }
+  .presentation .nav-dots,
+  .presentation .keyboard-hint,
+  .presentation .decorative {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  .presentation {
+    --slide-padding: clamp(0.4rem, 2vw, 1rem);
+    --title-size: clamp(1rem, 3.5vw, 1.5rem);
+    --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
+    --body-size: clamp(0.65rem, 1vw, 0.85rem);
+  }
+}
+@media (max-width: 600px) {
+  .presentation {
+    --title-size: clamp(1.25rem, 7vw, 2.5rem);
+  }
+  .presentation .vp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* === TELEPHONE: плотная, но читаемая раскладка === */
+
+@media (max-width: 680px) {
+  .presentation .slide-content {
+    padding-top: calc(var(--slide-padding) + 3rem);
+  }
+  .presentation .vp-title--cover {
+    font-size: clamp(2.6rem, 13vw, 4.5rem);
+  }
+  .presentation .vp-title {
+    font-size: clamp(1.7rem, 8vw, 2.6rem);
+  }
+  .presentation .vp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .presentation .vp-card {
+    padding: 0.55rem;
+  }
+  .presentation .vp-card h3 {
+    margin-top: 0.25rem;
+    font-size: clamp(0.78rem, 3.5vw, 1rem);
+  }
+  .presentation .vp-card p {
+    margin-top: 0.2rem;
+    font-size: clamp(0.62rem, 2.7vw, 0.78rem);
+    line-height: 1.3;
+  }
+  .presentation .vp-card-index {
+    font-size: 0.55rem;
+  }
+  .presentation .vp-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .presentation .vp-step h3 {
+    font-size: clamp(0.8rem, 3.5vw, 1rem);
+  }
+  .presentation .vp-step p {
+    font-size: clamp(0.62rem, 2.7vw, 0.78rem);
+  }
+  .presentation .vp-gallery {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1.25fr 1fr;
+    height: min(60vh, 460px);
+  }
+  .presentation .vp-shot-side {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+  }
+  .presentation .vp-ghost-number {
+    bottom: 14%;
+  }
+  .presentation .vp-counter {
+    display: none;
+  }
+  .presentation .vp-dots {
+    right: 0;
+  }
+  .presentation .vp-controls {
+    bottom: 0.75rem;
+  }
+}
+
+/* На телефоне карточки растягиваются на доступную высоту — текст крупнее. */
+@media (max-width: 680px) {
+  .presentation .vp-slide--grid .slide-content,
+  .presentation .vp-slide--steps .slide-content {
+    justify-content: flex-start;
+  }
+  .presentation .vp-slide--grid .vp-grid,
+  .presentation .vp-slide--steps .vp-steps {
+    flex: 1;
+    min-height: 0;
+    grid-auto-rows: 1fr;
+    margin-top: 0.5rem;
+  }
+  .presentation .vp-card,
+  .presentation .vp-step {
+    padding: 0.6rem;
+  }
+  .presentation .vp-card h3,
+  .presentation .vp-step h3 {
+    font-size: clamp(0.85rem, 3.8vw, 1.1rem);
+  }
+  .presentation .vp-card p,
+  .presentation .vp-step p {
+    font-size: clamp(0.72rem, 3.1vw, 0.9rem);
+    line-height: 1.4;
+  }
+}
+
+/* === REDUCED MOTION === */
+
+@media (prefers-reduced-motion: reduce) {
+  .presentation *,
+  .presentation *::before,
+  .presentation *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.2s !important;
+  }
+  .presentation {
+    scroll-behavior: auto;
+  }
+}

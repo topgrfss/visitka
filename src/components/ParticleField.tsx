@@ -4,14 +4,15 @@ import { useReducedMotion } from "framer-motion";
 import * as THREE from "three";
 
 const DESKTOP_COUNT = 700;
-const MOBILE_COUNT = 250;
+const MOBILE_COUNT = 420;
 
 interface ParticlesProps {
   count: number;
   parallax: boolean;
+  size: number;
 }
 
-function Particles({ count, parallax }: ParticlesProps) {
+function Particles({ count, parallax, size }: ParticlesProps) {
   const ref = useRef<THREE.Group>(null);
   const mouse = useRef({ x: 0, y: 0 });
 
@@ -72,7 +73,7 @@ function Particles({ count, parallax }: ParticlesProps) {
           <bufferAttribute attach="attributes-color" args={[colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
-          size={0.035}
+          size={size}
           vertexColors
           transparent
           opacity={0.8}
@@ -119,10 +120,14 @@ export default function ParticleField() {
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <Canvas
         camera={{ position: [0, 0, 6], fov: 60 }}
-        dpr={[1, 1.75]}
+        dpr={isMobile ? 1 : [1, 1.75]}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       >
-        <Particles count={isMobile ? MOBILE_COUNT : DESKTOP_COUNT} parallax={!isMobile} />
+        <Particles
+          count={isMobile ? MOBILE_COUNT : DESKTOP_COUNT}
+          parallax={!isMobile}
+          size={isMobile ? 0.055 : 0.04}
+        />
       </Canvas>
     </div>
   );
